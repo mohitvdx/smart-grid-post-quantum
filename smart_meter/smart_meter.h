@@ -23,8 +23,8 @@
 typedef struct {
     int meter_id;                 ///< ID of the originating smart meter
     long timestamp;               ///< UNIX epoch time of reading
-    BFVCiphertext encrypted_power;///< Power usage reading, encrypted under BFV
-    RsaSignature signature;       ///< RSA signature of the reading
+    BFVCiphertext* encrypted_power;///< Power usage reading, encrypted under BFV
+    BFVCiphertext* encrypted_auth; ///< BFV-based authentication tag (replaces signature)
 } SmartMeterPacket;
 
 // --------------------------------------------------
@@ -33,8 +33,6 @@ typedef struct {
 
 typedef struct {
     int id;                                   ///< Meter device ID
-    char rsa_public_key[MOCK_KEY_SIZE];       ///< Device's RSA public key
-    char rsa_private_key[MOCK_KEY_SIZE];      ///< Device's RSA private key
     // Note: Meters do not generate or store BFV keys — they only encrypt using public BFV key from Control Center
 } SmartMeter;
 

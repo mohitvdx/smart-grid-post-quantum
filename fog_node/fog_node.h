@@ -25,9 +25,7 @@ typedef struct {
     int id;                                          ///< Fog node ID
     SmartMeterPacket received_packets[NUM_SMART_METERS_PER_COLONY]; ///< Buffer of incoming packets
     int packet_count;                                ///< Count of verified packets received
-    RsaSignature aggregated_signature;               ///< RSA signature on entire verified batch
-    char rsa_public_key[MOCK_KEY_SIZE];              ///< Fog's RSA public key
-    char rsa_private_key[MOCK_KEY_SIZE];             ///< Fog's RSA private key
+    BFVCiphertext* aggregated_auth;                  ///< BFV-based authentication tag for the batch
 } FogNode;
 
 // --------------------------------------------------
@@ -60,6 +58,6 @@ void receive_and_verify_packets(FogNode* node, SmartMeterPacket* packets, int nu
  * 
  * @param node Pointer to FogNode.
  */
-void generate_aggregated_signature(FogNode* node);
+void generate_aggregated_auth(FogNode* node);
 
 #endif // FOG_NODE_H

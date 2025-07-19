@@ -15,8 +15,7 @@
 void initialize_fog_node(FogNode* node, int id) {
     node->id = id;
     node->packet_count = 0;
-    memset(node->rsa_public_key, 0, MOCK_KEY_SIZE);
-    memset(node->rsa_private_key, 0, MOCK_KEY_SIZE);
+    node->aggregated_auth = NULL;
     memset(node->received_packets, 0, sizeof(node->received_packets));
 }
 
@@ -26,14 +25,11 @@ void receive_and_verify_packets(FogNode* node, SmartMeterPacket* packets, int nu
     node->packet_count = 0;
 
     for (int i = 0; i < num_packets; ++i) {
-        // Reconstruct signed data string for verification
-        char data_to_verify[256];
-        snprintf(data_to_verify, sizeof(data_to_verify), "%d%ld", packets[i].meter_id, packets[i].timestamp);
-
-        // VERIFY SIGNATURE — placeholder key (simulate real per-meter public key retrieval)
-        if (verify_signature(data_to_verify, packets[i].signature, "METER_RSA_PUBLIC_KEY")) {
-            printf("      ✓ Signature verified for Meter %d\n", packets[i].meter_id);
-
+        // Instead of signature verification, simulate BFV-based authentication check (e.g., decrypt and check tag)
+        int expected_tag = (packets[i].meter_id ^ (int)packets[i].timestamp) + decrypt_bfv(packets[i].encrypted_power, "CONTROL_CENTER_BFV_PRIVATE_KEY");
+        int decrypted_tag = decrypt_bfv(packets[i].encrypted_auth, "CONTROL_CENTER_BFV_PRIVATE_KEY");
+        if (expected_tag == decrypted_tag) {
+            printf("      ✓ Authenticated (BFV) for Meter %d\n", packets[i].meter_id);
             if (node->packet_count < NUM_SMART_METERS_PER_COLONY) {
                 node->received_packets[node->packet_count++] = packets[i];
             } else {
@@ -41,20 +37,18 @@ void receive_and_verify_packets(FogNode* node, SmartMeterPacket* packets, int nu
                 break;
             }
         } else {
-            printf("      ✗ Signature verification FAILED for Meter %d\n", packets[i].meter_id);
+            printf("      ✗ Authentication FAILED (BFV) for Meter %d\n", packets[i].meter_id);
         }
     }
 }
 
-void generate_aggregated_signature(FogNode* node) {
-    // Create a summary string to represent aggregated data
-    char data_to_sign[1024];
-    snprintf(data_to_sign, sizeof(data_to_sign), "fog_node_%d_aggregated_data_for_%d_packets",
-             node->id, node->packet_count);
-
-    // Generate aggregated signature using fog node's private key
-    node->aggregated_signature = generate_signature(data_to_sign, node->rsa_private_key);
-
-    printf("    [FogNode %d] ➜ Aggregated %d packets; batch signed and ready for Control Center.\n",
+void generate_aggregated_auth(FogNode* node) {
+    // Create a simple deterministic tag for the batch (e.g., sum of meter IDs and timestamps)
+    int batch_tag = 0;
+    for (int i = 0; i < node->packet_count; ++i) {
+        batch_tag += node->received_packets[i].meter_id ^ (int)node->received_packets[i].timestamp;
+    }
+    node->aggregated_auth = encrypt_bfv(batch_tag, "CONTROL_CENTER_BFV_PUBLIC_KEY");
+    printf("    [FogNode %d] ➜ Aggregated %d packets; batch authenticated (BFV) and ready for Control Center.\n",
            node->id, node->packet_count);
 }

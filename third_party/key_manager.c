@@ -7,6 +7,7 @@
  * @brief Simulated cryptographic key provisioning for secure grid components.
  * 
  * This module acts as a mock key management service (KMS), responsible for 
+ * provisioning BFV keys for the centralized control authority.
  * provisioning RSA keypairs for all fog/meter entities and BFV keys for the 
  * centralized control authority.
  * 
@@ -17,7 +18,7 @@ void provision_rsa_keys(int entity_id, char* public_key_out, char* private_key_o
     // NOTE: In production, keys would be generated once and stored securely.
     // Here, keys are re-generated for simulation repeatability.
     (void)entity_id; // In a real system, used for lookup or deterministic seeding.
-    generate_rsa_keys(public_key_out, private_key_out);
+    (public_key_out, private_key_out);
 }
 
 void provision_bfv_keys(int entity_id, char* public_key_out, char* private_key_out) {

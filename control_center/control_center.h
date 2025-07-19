@@ -10,6 +10,7 @@ typedef struct {
     int total_packet_count;
     char bfv_public_key[MOCK_KEY_SIZE * 2];
     char bfv_private_key[MOCK_KEY_SIZE * 2]; // BFV keys are larger
+    // All authentication and aggregation is BFV-based
 } ControlCenter;
 
 void initialize_control_center(ControlCenter* cc);

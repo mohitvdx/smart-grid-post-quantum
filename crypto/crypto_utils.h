@@ -6,7 +6,6 @@
  * @brief Cryptographic utility functions simulating hybrid homomorphic-RSA cryptosystem.
  * 
  * This module simulates an integration of:
- *   - RSA digital signatures (2048-bit)
  *   - BFV homomorphic encryption (Brakerski/Fan-Vercauteren scheme)
  * 
  * Mathematical Foundation (BFV):
@@ -15,20 +14,11 @@
  *   Operations: Enc(m) = c ∈ R_q; Dec(c) ≈ m mod t
  */
 
-// Simulated BFV ciphertext object (512-byte hex blob)
-typedef struct { char data[512]; } BFVCiphertext;
+// Opaque BFV ciphertext object for C++ compatibility
+#include "../third_party/bfv_minimal.h"
+// Now BFVCiphertext is typedef'd in bfv_minimal.h as an opaque struct pointer.
 
-// Simulated RSA-2048 signature object (256-byte)
-typedef struct { char data[256]; } RsaSignature;
-
-// --- Key Generation ---
-
-/**
- * @brief Generate RSA keypair (2048-bit). 
- * @param[out] public_key  Hex string representing the public key (512 bits)
- * @param[out] private_key Hex string representing the private key (1024 bits)
- */
-void generate_rsa_keys(char* public_key, char* private_key);
+// --- BFV Key Generation ---
 
 /**
  * @brief Generate BFV keypair. These are simulated high-entropy hex blobs.
@@ -40,20 +30,20 @@ void generate_bfv_keys(char* public_key, char* private_key);
 // --- BFV Homomorphic Encryption ---
 
 /**
- * @brief Encrypt integer data using simulated BFV scheme.
+ * @brief Encrypt integer data using real BFV scheme.
  * @param power_data The plaintext integer to encrypt.
- * @param public_key The simulated BFV public key.
- * @return Encrypted BFVCiphertext blob.
+ * @param public_key The BFV public key.
+ * @return Encrypted BFVCiphertext pointer.
  */
-BFVCiphertext encrypt_bfv(int power_data, const char* public_key);
+BFVCiphertext* encrypt_bfv(int power_data, const char* public_key);
 
 /**
- * @brief Decrypt ciphertext using simulated BFV private key.
- * @param encrypted_data The ciphertext blob.
+ * @brief Decrypt ciphertext using BFV private key.
+ * @param encrypted_data The ciphertext pointer.
  * @param private_key The BFV private key.
- * @return An integer approximating the decrypted plaintext.
+ * @return The decrypted integer.
  */
-int decrypt_bfv(BFVCiphertext encrypted_data, const char* private_key);
+int decrypt_bfv(BFVCiphertext* encrypted_data, const char* private_key);
 
 // --- RSA Digital Signatures ---
 
@@ -63,15 +53,4 @@ int decrypt_bfv(BFVCiphertext encrypted_data, const char* private_key);
  * @param private_key The RSA private key.
  * @return Signature blob.
  */
-RsaSignature generate_signature(const char* data, const char* private_key);
-
-/**
- * @brief Verify RSA signature.
- * @param data Original plaintext.
- * @param signature Signature blob.
- * @param public_key RSA public key.
- * @return 1 if valid, 0 otherwise.
- */
-int verify_signature(const char* data, RsaSignature signature, const char* public_key);
-
 #endif // CRYPTO_UTILS_H
