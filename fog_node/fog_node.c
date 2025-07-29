@@ -19,15 +19,15 @@ void initialize_fog_node(FogNode* node, int id) {
     memset(node->received_packets, 0, sizeof(node->received_packets));
 }
 
-void receive_and_verify_packets(FogNode* node, SmartMeterPacket* packets, int num_packets) {
+void receive_and_verify_packets(FogNode* node, SmartMeterPacket* packets, int num_packets, const char* cc_bfv_private_key) {
     printf("    [FogNode %d] ➜ Receiving %d packets from colony meters.\n", node->id, num_packets);
 
     node->packet_count = 0;
 
     for (int i = 0; i < num_packets; ++i) {
         // Instead of signature verification, simulate BFV-based authentication check (e.g., decrypt and check tag)
-        int expected_tag = (packets[i].meter_id ^ (int)packets[i].timestamp) + decrypt_bfv(packets[i].encrypted_power, "CONTROL_CENTER_BFV_PRIVATE_KEY");
-        int decrypted_tag = decrypt_bfv(packets[i].encrypted_auth, "CONTROL_CENTER_BFV_PRIVATE_KEY");
+        int expected_tag = (packets[i].meter_id ^ (int)packets[i].timestamp) + decrypt_bfv(packets[i].encrypted_power, cc_bfv_private_key);
+        int decrypted_tag = decrypt_bfv(packets[i].encrypted_auth, cc_bfv_private_key);
         if (expected_tag == decrypted_tag) {
             printf("      ✓ Authenticated (BFV) for Meter %d\n", packets[i].meter_id);
             if (node->packet_count < NUM_SMART_METERS_PER_COLONY) {
@@ -42,13 +42,13 @@ void receive_and_verify_packets(FogNode* node, SmartMeterPacket* packets, int nu
     }
 }
 
-void generate_aggregated_auth(FogNode* node) {
+void generate_aggregated_auth(FogNode* node, const char* cc_bfv_public_key) {
     // Create a simple deterministic tag for the batch (e.g., sum of meter IDs and timestamps)
     int batch_tag = 0;
     for (int i = 0; i < node->packet_count; ++i) {
         batch_tag += node->received_packets[i].meter_id ^ (int)node->received_packets[i].timestamp;
     }
-    node->aggregated_auth = encrypt_bfv(batch_tag, "CONTROL_CENTER_BFV_PUBLIC_KEY");
+    node->aggregated_auth = encrypt_bfv(batch_tag, cc_bfv_public_key);
     printf("    [FogNode %d] ➜ Aggregated %d packets; batch authenticated (BFV) and ready for Control Center.\n",
            node->id, node->packet_count);
 }

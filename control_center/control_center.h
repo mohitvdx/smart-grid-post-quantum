@@ -8,9 +8,8 @@ typedef struct {
     int id;
     SmartMeterPacket all_packets_from_fogs[TOTAL_SMART_METERS];
     int total_packet_count;
-    char bfv_public_key[MOCK_KEY_SIZE * 2];
-    char bfv_private_key[MOCK_KEY_SIZE * 2]; // BFV keys are larger
-    // All authentication and aggregation is BFV-based
+    char bfv_public_key[BFV_PUBKEY_BUFSIZE];
+    char bfv_private_key[BFV_PRIVKEY_BUFSIZE];
 } ControlCenter;
 
 void initialize_control_center(ControlCenter* cc);

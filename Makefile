@@ -19,12 +19,18 @@ CSOURCES = $(wildcard *.c) \
            $(wildcard fog_node/*.c) \
            $(wildcard control_center/*.c)
 
-CPPSOURCES = $(wildcard *.cpp) \
+CPPSOURCES = $(filter-out third_party/ntt_test.cpp, $(wildcard *.cpp) \
              $(wildcard crypto/*.cpp) \
              $(wildcard third_party/*.cpp) \
              $(wildcard smart_meter/*.cpp) \
              $(wildcard fog_node/*.cpp) \
-             $(wildcard control_center/*.cpp)
+             $(wildcard control_center/*.cpp))
+
+# NTT unit test source
+NTT_TEST_SRC = third_party/ntt_test.cpp third_party/ntt.cpp third_party/ntt_negacyclic.cpp
+NTT_TEST_OBJ = $(NTT_TEST_SRC:.cpp=.o)
+NTT_TEST_BIN = bin/ntt_test
+
 
 SOURCES = $(CSOURCES) $(CPPSOURCES)
 
@@ -37,6 +43,13 @@ EXECUTABLE = $(BINDIR)/smart_grid_sim
 
 # Default target: 'all' is the first target, so it runs by default
 all: $(EXECUTABLE)
+
+.PHONY: ntt_test
+ntt_test: $(NTT_TEST_BIN)
+
+$(NTT_TEST_BIN): $(NTT_TEST_SRC)
+	$(CXX) $(CXXFLAGS) -o $@ $^
+
 
 # Link the executable from all the object files (use g++ for C++ linkage)
 $(EXECUTABLE): $(OBJECTS)

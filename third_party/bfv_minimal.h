@@ -5,22 +5,16 @@
 extern "C" {
 #endif
 
-// Opaque struct for ciphertext
+#include <stddef.h>
+
 typedef struct BFVCiphertext BFVCiphertext;
-
-// Key generation
-void bfv_generate_keys(char* public_key, char* private_key);
-
-// Encryption
-BFVCiphertext* bfv_encrypt(int plaintext, const char* public_key);
-
-// Decryption
-int bfv_decrypt(const BFVCiphertext* ciphertext, const char* private_key);
-
-// Homomorphic addition
+// public_key: hex string, must be at least (N*16*2+1) bytes; private_key: hex string, at least (N*16+1) bytes
+void bfv_generate_keys(char* public_key, char* private_key, size_t N);
+// public_key: hex string as above
+BFVCiphertext* bfv_encrypt(int plaintext, const char* public_key, size_t N);
+// private_key: hex string as above
+int bfv_decrypt(const BFVCiphertext* ciphertext, const char* private_key, size_t N);
 BFVCiphertext* bfv_add(const BFVCiphertext* ct1, const BFVCiphertext* ct2);
-
-// Free ciphertext
 void bfv_free_ciphertext(BFVCiphertext* ciphertext);
 
 #ifdef __cplusplus

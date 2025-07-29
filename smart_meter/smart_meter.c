@@ -16,7 +16,7 @@ void initialize_smart_meter(SmartMeter* meter, int id) {
     meter->id = id;
 }
 
-SmartMeterPacket generate_smart_meter_packet(SmartMeter* meter) {
+SmartMeterPacket generate_smart_meter_packet(SmartMeter* meter, const char* cc_bfv_public_key) {
     SmartMeterPacket packet;
 
     // Step 1: Assign metadata
@@ -27,11 +27,11 @@ SmartMeterPacket generate_smart_meter_packet(SmartMeter* meter) {
     int power_consumption = rand() % 1000 + 1;
 
     // Step 3: Encrypt reading using BFV public key of the control center
-    packet.encrypted_power = encrypt_bfv(power_consumption, "CONTROL_CENTER_BFV_PUBLIC_KEY");
+    packet.encrypted_power = encrypt_bfv(power_consumption, cc_bfv_public_key);
 
     // Step 4: Generate a BFV-encrypted authentication tag (e.g., encrypt a hash of metadata)
     int auth_tag = (packet.meter_id ^ (int)packet.timestamp) + power_consumption; // simple deterministic tag
-    packet.encrypted_auth = encrypt_bfv(auth_tag, "CONTROL_CENTER_BFV_PUBLIC_KEY");
+    packet.encrypted_auth = encrypt_bfv(auth_tag, cc_bfv_public_key);
 
     // Step 5: Emit diagnostic (simulated telemetry printout)
     printf("  [SmartMeter %d] ➜ Packet generated. Usage: %dW | Encrypted & Authenticated (BFV).\n",

@@ -25,24 +25,15 @@
  * @param[out] public_key  Hex-encoded BFV public key (2048-bit equivalent)
  * @param[out] private_key Hex-encoded BFV secret key (4096-bit equivalent)
  */
+#define BFV_POLY_DEGREE 4096
+#define BFV_POLY_HEXLEN (BFV_POLY_DEGREE * 16)
+#define BFV_PUBKEY_BUFSIZE (2 * BFV_POLY_HEXLEN + 1)
+#define BFV_PRIVKEY_BUFSIZE (BFV_POLY_HEXLEN + 1)
+
+// public_key: hex string, must be at least BFV_PUBKEY_BUFSIZE bytes
+// private_key: hex string, must be at least BFV_PRIVKEY_BUFSIZE bytes
 void generate_bfv_keys(char* public_key, char* private_key);
-
-// --- BFV Homomorphic Encryption ---
-
-/**
- * @brief Encrypt integer data using real BFV scheme.
- * @param power_data The plaintext integer to encrypt.
- * @param public_key The BFV public key.
- * @return Encrypted BFVCiphertext pointer.
- */
 BFVCiphertext* encrypt_bfv(int power_data, const char* public_key);
-
-/**
- * @brief Decrypt ciphertext using BFV private key.
- * @param encrypted_data The ciphertext pointer.
- * @param private_key The BFV private key.
- * @return The decrypted integer.
- */
 int decrypt_bfv(BFVCiphertext* encrypted_data, const char* private_key);
 
 // --- RSA Digital Signatures ---

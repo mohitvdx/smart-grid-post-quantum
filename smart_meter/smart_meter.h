@@ -52,6 +52,6 @@ void initialize_smart_meter(SmartMeter* meter, int id);
  * @param meter Pointer to initialized SmartMeter.
  * @return A SmartMeterPacket containing encrypted data + signature.
  */
-SmartMeterPacket generate_smart_meter_packet(SmartMeter* meter);
+SmartMeterPacket generate_smart_meter_packet(SmartMeter* meter, const char* cc_bfv_public_key);
 
 #endif // SMART_METER_H

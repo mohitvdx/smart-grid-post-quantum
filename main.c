@@ -105,7 +105,7 @@ int main() {
             for (int j = 0; j < NUM_SMART_METERS_PER_COLONY; j++) {
                 int meter_index = i * NUM_SMART_METERS_PER_COLONY + j;
                 op_start = clock();
-                colony_packets[j] = generate_smart_meter_packet(&meters[meter_index]);
+                colony_packets[j] = generate_smart_meter_packet(&meters[meter_index], control_center.bfv_public_key);
                 op_end = clock();
                 fog_node_enc[i] += (double)(op_end - op_start) / CLOCKS_PER_SEC;
                 op_start = clock();
@@ -128,12 +128,12 @@ int main() {
 
             printf("\n");
             op_start = clock();
-            receive_and_verify_packets(&fog_nodes[i], colony_packets, NUM_SMART_METERS_PER_COLONY);
+            receive_and_verify_packets(&fog_nodes[i], colony_packets, NUM_SMART_METERS_PER_COLONY, control_center.bfv_private_key);
             op_end = clock();
             fog_node_auth_ver[i] += (double)(op_end - op_start) / CLOCKS_PER_SEC;
             usleep(80000);
             op_start = clock();
-            generate_aggregated_auth(&fog_nodes[i]);
+            generate_aggregated_auth(&fog_nodes[i], control_center.bfv_public_key);
             op_end = clock();
             fog_node_agg[i] += (double)(op_end - op_start) / CLOCKS_PER_SEC;
             comm_start = clock();

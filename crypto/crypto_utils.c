@@ -35,73 +35,74 @@ static struct {
     int add_count;
 } perf_stats = {0.0, 0.0, 0.0, 0.0, 0, 0, 0, 0};
 
+#define BFV_POLY_DEGREE 4096
+#define BFV_POLY_HEXLEN (BFV_POLY_DEGREE * 16)
+#define BFV_PUBKEY_BUFSIZE (2 * BFV_POLY_HEXLEN + 1)
+#define BFV_PRIVKEY_BUFSIZE (BFV_POLY_HEXLEN + 1)
+
 void generate_bfv_keys(char* public_key, char* private_key) {
     clock_t start = clock();
-    
-    // Call the quantum-resistant BFV key generation
-    bfv_generate_keys(public_key, private_key);
-    
+    bfv_generate_keys(public_key, private_key, BFV_POLY_DEGREE);
     clock_t end = clock();
     double elapsed = 1000.0 * (end - start) / CLOCKS_PER_SEC;
-    
-    // Update performance statistics
     perf_stats.total_keygen_time += elapsed;
     perf_stats.keygen_count++;
-    
-    printf("[BFV KeyGen] Time: %.2f ms (Quantum-Resistant, N=%d, Q=30-bit)\n", 
-           elapsed, 4096);
-    
-    // Log security parameters
+    printf("[BFV KeyGen] Time: %.2f ms (Quantum-Resistant, N=%d, Q=30-bit)\n", elapsed, BFV_POLY_DEGREE);
     printf("[BFV Security] 128-bit post-quantum security level\n");
 }
 
+
 BFVCiphertext* encrypt_bfv(int power_data, const char* public_key) {
+    // Runtime key buffer validity check
+    if (!public_key) {
+        printf("[BFV Error] NULL public key buffer passed to encrypt_bfv\n");
+        return NULL;
+    }
+    // Heuristic: key must not be a short string or literal
+    if (strlen(public_key) < 1024) {
+        printf("[BFV Error] Public key buffer too short or invalid (len=%zu)\n", strlen(public_key));
+        return NULL;
+    }
     clock_t start = clock();
-    
-    // Input validation
     if (power_data < 0) {
         printf("[BFV Warning] Negative input detected, taking absolute value\n");
         power_data = abs(power_data);
     }
-    
-    // Ensure power_data fits in plaintext space (mod 1024)
     power_data = power_data % 1024;
-    
-    BFVCiphertext* ct = bfv_encrypt(power_data, public_key);
-    
+    BFVCiphertext* ct = bfv_encrypt(power_data, public_key, BFV_POLY_DEGREE);
     clock_t end = clock();
     double elapsed = 1000.0 * (end - start) / CLOCKS_PER_SEC;
-    
-    // Update performance statistics
     perf_stats.total_encrypt_time += elapsed;
     perf_stats.encrypt_count++;
-    
     printf("[BFV Encrypt] Time: %.2f ms, Input: %d\n", elapsed, power_data);
-    
     return ct;
 }
 
+
 int decrypt_bfv(BFVCiphertext* encrypted_data, const char* private_key) {
+    // Runtime key buffer validity check
+    if (!private_key) {
+        printf("[BFV Error] NULL private key buffer passed to decrypt_bfv\n");
+        return -1;
+    }
+    if (strlen(private_key) < 1024) {
+        printf("[BFV Error] Private key buffer too short or invalid (len=%zu)\n", strlen(private_key));
+        return -1;
+    }
     if (!encrypted_data) {
         printf("[BFV Error] NULL ciphertext provided for decryption\n");
         return -1;
     }
-    
     clock_t start = clock();
-    
-    int result = bfv_decrypt(encrypted_data, private_key);
-    
+    int result = bfv_decrypt(encrypted_data, private_key, BFV_POLY_DEGREE);
     clock_t end = clock();
     double elapsed = 1000.0 * (end - start) / CLOCKS_PER_SEC;
-    
-    // Update performance statistics
     perf_stats.total_decrypt_time += elapsed;
     perf_stats.decrypt_count++;
-    
     printf("[BFV Decrypt] Time: %.2f ms, Result: %d\n", elapsed, result);
-    
     return result;
 }
+
 
 // Enhanced homomorphic addition with performance tracking
 BFVCiphertext* add_bfv_ciphertexts(BFVCiphertext* ct1, BFVCiphertext* ct2) {
