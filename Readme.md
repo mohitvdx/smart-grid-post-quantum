@@ -1,6 +1,6 @@
 # Smart Grid Simulator - Project Documentation
 
-## Project Structure
+## Project Structure:
 
 ```text
 smart-grid-simulator/
