@@ -20,7 +20,6 @@
  *
  * Crypto Stack:
  * - BFV (Homomorphic Encryption) for data privacy
- * - RSA-2048 for signature-based integrity
  */
 
 double crypto_helper(double base_time);

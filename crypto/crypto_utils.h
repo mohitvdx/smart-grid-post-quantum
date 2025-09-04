@@ -36,8 +36,6 @@ void generate_bfv_keys(char* public_key, char* private_key);
 BFVCiphertext* encrypt_bfv(int power_data, const char* public_key);
 int decrypt_bfv(BFVCiphertext* encrypted_data, const char* private_key);
 
-// --- RSA Digital Signatures ---
-
 /**
  * @brief Generate an RSA-2048 digital signature over given data.
  * @param data Plaintext to sign.

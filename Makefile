@@ -15,9 +15,15 @@ BINDIR = bin
 CSOURCES = $(wildcard *.c) \
            $(wildcard crypto/*.c) \
            $(wildcard third_party/*.c) \
+           $(wildcard third_party/dilithium/dilithium_wrapper.c) \
+           $(wildcard third_party/dilithium/ref/*.c) \
            $(wildcard smart_meter/*.c) \
            $(wildcard fog_node/*.c) \
            $(wildcard control_center/*.c)
+
+# Exclude test and nistkat directories from Dilithium build
+CSOURCES := $(filter-out third_party/dilithium/ref/test/%, $(CSOURCES))
+CSOURCES := $(filter-out third_party/dilithium/ref/nistkat/%, $(CSOURCES))
 
 CPPSOURCES = $(filter-out third_party/ntt_test.cpp, $(wildcard *.cpp) \
              $(wildcard crypto/*.cpp) \
